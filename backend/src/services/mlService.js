@@ -1,8 +1,10 @@
 const axios = require("axios");
+const ML_URL =
+  process.env.ML_SERVICE_URL || "http://localhost:8000";
 
 exports.predictDischarge = async (patient) => {
   const response = await axios.post(
-    "http://localhost:8000/predict-discharge",
+    `${ML_URL}/predict-discharge`,
     {
       age: Number(patient.age),
       gender: patient.gender || "Other",

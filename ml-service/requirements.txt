@@ -2,4 +2,8 @@ fastapi
 uvicorn
 pandas
 numpy
-    
+scikit-learn
+xgboost
+joblib
+transformers
+torch
