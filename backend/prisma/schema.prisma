@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  NURSE
+  BED_COORDINATOR
+  HOUSEKEEPING
+}
+
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  DISCHARGE_PENDING
+  CLEANING_REQUIRED
+  CLEANING_IN_PROGRESS
+  BLOCKED
+}
+
+enum PatientStatus {
+  ADMITTED
+  DISCHARGE_PENDING
+  DISCHARGED
+  TRANSFERRED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+  createdAt DateTime @default(now())
+
+  auditLogs AuditLog[]
+}
+
+model Ward {
+  id        String   @id @default(uuid())
+  name      String
+  floor     Int
+  type      String
+  beds      Bed[]
+  createdAt DateTime @default(now())
+}
+
+model Bed {
+  id        String    @id @default(uuid())
+  bedNumber String
+  status    BedStatus @default(AVAILABLE)
+
+  wardId    String
+  ward      Ward      @relation(fields: [wardId], references: [id])
+
+  patients  Patient[]
+  alerts    Alert[]
+  auditLogs AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([wardId, bedNumber])
+}
+
+model Patient {
+  id                     String        @id @default(uuid())
+  name                   String
+  age                    Int
+  gender                 String
+  diagnosis              String?
+  admissionDate          DateTime      @default(now())
+  expectedStay           Int?
+  dischargeDate          DateTime?
+  status                 PatientStatus @default(ADMITTED)
+
+  dischargeProbability   Int?
+  predictedDaysRemaining Int?
+
+  bedId                  String?
+  bed                    Bed?          @relation(fields: [bedId], references: [id])
+
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+}
+
+model Alert {
+  id        String   @id @default(uuid())
+  type      String
+  message   String
+  isRead    Boolean  @default(false)
+
+  bedId     String
+  bed       Bed      @relation(fields: [bedId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  oldStatus String?
+  newStatus String?
+  details   String?
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  bedId     String?
+  bed       Bed?     @relation(fields: [bedId], references: [id])
+
+  createdAt DateTime @default(now())
+}
